@@ -100,7 +100,7 @@ const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height
 const grad=(c,h,colors)=>{let g=c.createLinearGradient(0,0,0,h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g};
 const rad=(c,x,y,r,color)=>{let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
 const line=(c,pts,color,w=1)=>{c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.lineWidth=w;c.strokeStyle=color;c.stroke()};
-// Draw the letters in high resolution once, then separate them into dissolving tiles.
+// Draw the letters in high resolution once, then slide each glyph behind its left neighbor.
 const glyphs={
  P:'M0 100V0H72L86 14V56L72 70H24V100ZM24 22V48H62V22Z',
  L:'M0 0H24V78H78V100H0Z',
@@ -122,33 +122,57 @@ const letters=[...'PLAYENTITY'].map((name,i)=>{
  for(let j=0;j<7500;j++){
   c.fillStyle=r()<.5?'#fff4bc33':'#44100030';c.fillRect(r()*95,r()*100,r()*3,.42)
  }
- const pixels=c.getImageData(0,0,320,360).data;return {img,name,width:({I:25,E:79,L:78,N:88,Y:88})[name]||86,fade:[4,7,9].includes(i),bits:Array.from({length:32*36},(_,j)=>[j%32*10,Math.floor(j/32)*10,r(),r()-.5,r()-.55]).filter(([u,v])=>pixels[((v+5)*320+u+5)*4+3]>25)}
+ return {img,width:({I:25,E:79,L:78,N:88,Y:88})[name]||86}
 });
-function positions(final){
- let x=0;const a=letters.map((l,i)=>{if(i===4&&!final)x+=35;let pos=x;if(!final||!l.fade)x+=l.width+9;return pos});
- return a.map(v=>v-(x-9)/2)
-}
-const before=positions(false),after=positions(true);
-const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-function word(c,w,h,time){
- const t=time%15,f=reduce.matches&&paused?1:ease((t-2.2)/2.6)*(1-ease((t-12.8)/2.15));
- const slide=ease((f-.08)/.92),sz=w/948*(1+.27*slide);
- c.save();c.translate(w/2,h/2-3*sz);c.scale(sz,sz);
- for(let i=0;i<letters.length;i++){
-  const l=letters[i],x=before[i]+(after[i]-before[i])*slide-7;
-  if(!l.fade||f===0){c.drawImage(l.img,x,-56,320/3,120);continue}
-  if(f>=.78)continue;
-  for(let [u,v,d,a,b] of l.bits){
-   let progress=ease((f-d*.36)/.4);if(progress>=1)continue;
-   let px=x+u/3+a*progress*170,py=v/3-56+b*progress*130;
-   c.globalAlpha=1-progress;
-   if(progress>.1){c.fillStyle='#ffe0a1';c.fillRect(px,py,3*(1-progress),3*(1-progress))}
-   else c.drawImage(l.img,u,v,10,10,px,py,3.42,3.42)
+function word(c,w,h,t){
+ const ease=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+ const open=ease((t-.32)/.46),fold=[1.04,1.12,1.2].map(a=>ease((t-a)/.32));
+ const widths=letters.map((l,i)=>(l.width+9)*(i<4?1:open)*(1-([4,7,9].includes(i)?fold[[4,7,9].indexOf(i)]:0)));
+ const size=w/940,span=widths.reduce((a,b)=>a+b)-9;
+ c.save();c.translate(w/2,h/2);c.scale(size,size);
+ let x=-span/2;
+ const gate=x+widths.slice(0,4).reduce((a,b)=>a+b)-5;
+ if(open<1)for(let i=4;i<10;i++)widths[i]=letters[i].width+9;
+ function flash(x,y,p){
+  if(p<=0||p>=1)return;
+  c.save();c.translate(x,y);c.globalCompositeOperation='lighter';c.globalAlpha=Math.sin(Math.PI*p);
+  rad(c,0,0,68,'#ff8528');
+  c.save();c.scale(5,.08);rad(c,0,0,52,'#fff9d6');c.restore();
+  c.save();c.scale(.12,1);rad(c,0,0,68,'#ffcf71');c.restore();
+  for(let i=0;i<23;i++){
+   const a=i*2.4,r=(25+i%6*18)*p,dx=Math.cos(a),dy=Math.sin(a)*.58;
+   line(c,[[dx*r,dy*r],[dx*(r+13),dy*(r+13)]],i%2?'#fff8c4':'#ff812b',2)
   }
-  c.globalAlpha=1
+  c.restore()
  }
+ for(let i=0;i<10;i++){
+  if(i===4&&open<1)x-=(1-open)*widths.slice(4).reduce((a,b)=>a+b);
+  const l=letters[i],slot=widths[i];
+  if(slot>.01){
+   c.save();
+   if(i>=4){
+    const left=Math.max(x-3,gate);
+    c.beginPath();c.rect(left,-75,Math.max(0,x+slot-4-left),150);c.clip()
+   }
+   const pos=x+slot-9-l.width;
+   c.drawImage(l.img,pos-7,-60,320/3,120);
+   const sweep=(t-1.4)*1420-460;
+   if(sweep>pos-90&&sweep<pos+180){
+    c.translate(pos,-54);c.clip(new Path2D(glyphs['PLAYENTITY'[i]]),'evenodd');
+    const u=sweep-pos,g=c.createLinearGradient(u-80,0,u+48,40);
+    ['#fff0','#ffce7e91','#fffcdc','#ffc95c88','#fff0'].forEach((s,j)=>g.addColorStop(j/4,s));
+    c.fillStyle=g;c.fillRect(-2,-2,105,106)
+   }
+   c.restore()
+  }
+  x+=slot
+ }
+ flash(gate,0,(t-.29)/.56);
+ for(const [i,j] of [4,7,9].entries())flash(widths.slice(0,j).reduce((a,b)=>a+b)-span/2-5,0,(t-1.17-i*.08)/.39);
+ flash(span/2-10,-50,(t-1.82)/.38);
  c.restore()
 }
+let logoTime=reduce.matches?3:0,drawnTime=-1;
 // Each track is an orthogonal walk. The same geometry drives the metal and its light.
 function board(w,h,step,bright){
  const img=make(w,h),c=img.getContext('2d'),r=rand(310),tracks=[],W=Math.ceil(w/step/2)+2,H=Math.ceil(h/step/2)+2;
@@ -297,12 +321,13 @@ function paint(){
   rad(c,trim.width*(.5+a*.192),trim.height*(.5+b*.396),h*.08,'rgba(255,156,48,'+(.6+.35*Math.sin(t*2))+')')
  }
  if(burst&&t-burst.t<1)light(maze.getContext('2d'),back,t*3,25,burst.id);
+ if(drawnTime!==logoTime){drawnTime=logoTime;
  c=titleCanvas.getContext('2d');c.clearRect(0,0,titleCanvas.width,titleCanvas.height);
- word(c,titleCanvas.width,titleCanvas.height,t);
+ word(c,titleCanvas.width,titleCanvas.height,logoTime)}
  if(dialog.open)drawIris(t)
 }
 let bezel;
-function fit(){
+function fit(){drawnTime=-1;
  const scale=Math.min(devicePixelRatio||1.5,2,2200/hero.clientWidth);
  hero.width=Math.round(hero.clientWidth*scale);hero.height=Math.round(hero.clientHeight*scale);
  trim.width=Math.round(hero.width*1.06);trim.height=Math.round(hero.height*1.16);
@@ -366,7 +391,7 @@ let frame,dirty=true;
 function tick(ms){
  frame=0;if(paused||document.hidden)return;
  if(ms-last>(self===top?32:48)){
-  clock+=Math.min(.09,(ms-last)/1000);last=ms;paint();
+  logoTime=Math.min(2.25,logoTime+(ms-last)/1000);clock+=Math.min(.09,(ms-last)/1000);last=ms;paint();
   if(dirty)for(let el of visible)illustrate(el,clock);
   dirty=!dirty
  }
@@ -380,7 +405,8 @@ function motion(value){
  paint()
 }
 $('pause').onclick=()=>motion(!paused);
-$('title').onclick=$('replay').onclick=()=>{clock=0;if(videoReady)video.currentTime=0;motion(false)};
+$('title').onclick=()=>{logoTime=0;motion(false)};
+$('replay').onclick=()=>{clock=0;if(videoReady)video.currentTime=0;motion(false)};
 addEventListener('pointermove',e=>{dx=e.clientX/innerWidth-.5;dy=e.clientY/innerHeight-.5});
 addEventListener('pointerdown',e=>{
  if(paused||e.target.closest('button,a,dialog'))return;
@@ -404,7 +430,7 @@ const pages={
 const row=n=>'<button class="row" data-open="'+n+'">'+n+arrow+'</button>';
 let guest=false,previewName="";
 function enterGuest(){
- if(clock>1&&!paused&&!videoReady)clock=0;
+
  guest=true;try{sessionStorage.setItem('playntt.guest','1')}catch{}
  dialog.close()
 }
