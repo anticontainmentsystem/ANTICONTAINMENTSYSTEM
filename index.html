@@ -4783,6 +4783,10 @@ body.querySelectorAll("a").forEach(function(a){a.addEventListener("pointerdown",
 .ten .row10:last-child{border-bottom:0}
 .ten .txt10{position:absolute;left:16px;top:0;bottom:0;right:calc(28px + var(--ic10) / 2 + 8px);overflow:hidden;display:flex;align-items:center;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
 .ten .txt10 a{cursor:pointer;display:inline-block;white-space:nowrap;color:#ecc3a4;text-decoration:none;font-size:clamp(10px,2.6vmin,14px);line-height:1;will-change:transform,opacity}
+#ten-link-1{line-height:1.12;padding-right:14px}
+#ten-link-1 strong{display:block;letter-spacing:.12em;color:#ffb47d;font-size:clamp(11px,calc(var(--s) * .033),17px)}
+#ten-link-1 span{font-size:clamp(10px,calc(var(--s) * .026),13px)}
+@media(max-width:340px),(max-height:400px){#ten-link-1 strong{display:inline;margin-right:6px}}
 .ten .txt10 a:hover,.ten .txt10 a:focus-visible{color:#ffb88a;outline:none;text-decoration:underline;text-underline-offset:3px}
 .ten{--ic10:calc(var(--s) * .075)}
 .ten .slot10{position:absolute;right:calc(28px - var(--ic10) / 2);top:50%;width:var(--ic10);height:calc(100% - 6px);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -4816,7 +4820,7 @@ body.querySelectorAll("a").forEach(function(a){a.addEventListener("pointerdown",
 </style>
 <script>(function(){
 var panel=document.getElementById("m10"),body=panel&&panel.querySelector(".mbody");if(!body)return;
-var T=["Waiting for content to be placed in this row.",
+var T=["<strong>PLAYNTT</strong> <span>The home of QUBIT the Quantum Perfectionist</span>",
 "Waiting for content to be placed in this row. This is just a placeholder so you can see how a long line of text keeps going underneath the icon and scrolls along.",
 "Waiting for content.",
 "Waiting for content to be placed in this row. This is just a placeholder.",
