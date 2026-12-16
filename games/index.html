@@ -364,7 +364,9 @@ dialog#console #close,dialog#console .expand{position:absolute}
 #console .screen video:not(.ready){opacity:0}
 #console .clipControls{display:flex;justify-content:center;gap:6px}
 #console .clipControls button{min-height:42px;font-size:13px;flex:1;justify-content:center;padding:5px;gap:6px;max-width:145px}
-#console .clipControls button svg{margin:0}
+#console .clipControls button{position:relative;align-items:center;line-height:1.2}
+#console #clipPlay .emblem{position:absolute;left:10%;top:50%;transform:translateY(-50%);width:16px;height:16px;margin:0}
+@media(max-height:450px),(max-width:350px){#console #clipPlay .emblem{display:none}}
 #console .clipControls button:disabled{opacity:.55}
 #console #inside.reel p{margin:7px auto;line-height:1.32}
 @media(max-height:660px){#console .screen{width:min(84%,26dvh)}}
@@ -1338,7 +1340,7 @@ function clipButtons(){
  const sound=$('clipSound'),play=$('clipPlay');
  if(!sound||!play)return;
  sound.textContent=clip.muted?'Sound on':'Mute';
- play.innerHTML=symbol(clip.paused?'play':'pause')+(clip.paused?'Play':'Pause');
+ play.innerHTML=symbol(clip.paused?'play':'pause')+'<span>'+(clip.paused?'Play':'Pause')+'</span>';
  if(clip.error){play.textContent='Unavailable';sound.disabled=play.disabled=true}
 }
 function stopClip(){
@@ -1354,43 +1356,68 @@ function playClip(){
   try{await clip.play()}catch{}
  }).finally(()=>{if(token===clipToken)clipButtons()})
 }
-function startClip(mode){
+function startClip(mode,silent=false){
  if(mode==='card'&&(paused||dialog.open||document.hidden))return;
- if(clipMode===mode)return;
+ if(clipMode===mode){
+  if(silent)clip.muted=true;
+  if(mode==='card'&&clip.paused)playClip();
+  return
+ }
  const resume=clipMode==='card'&&mode==='panel';
  clipMode=mode;
  if(mode==='card')qubitCard.firstChild.after(clip);
  else $('screen').append(clip);
  if(!clip.src)clip.src='./qubit-card.mp4';
  if(!resume&&clip.readyState)clip.currentTime=0;
- clip.muted=preferMuted;
+ clip.muted=silent||preferMuted;
  if(!paused)playClip();
  clipButtons()
 }
 clip.onplaying=()=>{if(clipMode)clip.classList.add('ready');clipButtons()};
 clip.onpause=clipButtons;
 clip.onerror=()=>{clip.classList.remove('ready');clipButtons()};
-qubitCard.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')startClip('card')});
-qubitCard.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&clipMode==='card')stopClip()});
+// The browser takes ownership of a scrolling finger and cancels its pointer.
+// Visibility, independent of that pointer, keeps the muted preview alive.
+let touchPreview=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+let cardVisible=false;
+function syncPreview(){
+ if(!touchPreview||clipMode==='panel')return;
+ if(cardVisible&&!paused&&!dialog.open&&!document.hidden)startClip('card',true);
+ else if(clipMode==='card')stopClip()
+}
+const previewObserver=new IntersectionObserver(entries=>{
+ const entry=entries[entries.length-1];
+ cardVisible=entry.isIntersecting&&entry.intersectionRatio>=(cardVisible?.08:.25);
+ syncPreview()
+},{threshold:[0,.08,.25]});
+previewObserver.observe(qubitCard.firstChild);
+qubitCard.addEventListener('pointerenter',e=>{
+ if(e.pointerType==='mouse'&&!touchPreview)startClip('card')
+});
+qubitCard.addEventListener('pointerleave',e=>{
+ if(e.pointerType==='mouse'&&!touchPreview&&clipMode==='card')stopClip()
+});
 function releaseHold(){
  if(!hold)return;
- clearTimeout(hold.timer);hold=null;
- if(clipMode==='card')stopClip()
+ clearTimeout(hold.timer);hold=null
 }
 qubitCard.addEventListener('pointerdown',e=>{
  skipClick=false;
- if(e.pointerType==="mouse"||!e.isPrimary||paused)return;
- if(clipMode==="card")stopClip();
+ if(e.pointerType==='mouse'||!e.isPrimary||paused)return;
+ touchPreview=true;
  releaseHold();
  hold={id:e.pointerId,x:e.clientX,y:e.clientY};
- qubitCard.setPointerCapture(e.pointerId);
- hold.timer=setTimeout(()=>{skipClick=true;startClip('card')},400)
+ hold.timer=setTimeout(()=>{skipClick=true;startClip('card',true)},350);
+ syncPreview()
 });
 qubitCard.addEventListener('pointermove',e=>{
  if(hold&&e.pointerId===hold.id&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>14){skipClick=true;releaseHold()}
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])qubitCard.addEventListener(type,e=>{
- if(hold&&e.pointerId===hold.id)releaseHold()
+ if(hold&&e.pointerId===hold.id){
+  if(type==='pointercancel')skipClick=true;
+  releaseHold();syncPreview()
+ }
 });
 qubitCard.addEventListener('contextmenu',e=>{if(hold||skipClick)e.preventDefault()});
 qubitCard.addEventListener('click',e=>{
@@ -1403,6 +1430,7 @@ function quietPreview(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quietPreview()});
 window.addEventListener('pagehide',quietPreview);
+window.addEventListener('pageshow',syncPreview);
 // Mute only this viewing when another part of the page receives a tap.
 document.addEventListener('pointerdown',e=>{
  if(!clipMode)return;
@@ -1519,7 +1547,7 @@ function motion(value){
  paused=value;if(paused)logoTime=2.25;document.body.classList.toggle("still",paused);cancelAnimationFrame(frame);last=performance.now();
  $('pause').setAttribute('aria-label',paused?'Play motion':'Pause motion');
  $('pause').innerHTML=symbol(paused?'play':'pause');
- if(paused){quietPreview();video.pause()}else{if(videoReady){video.hidden=false;video.play().catch(()=>{video.hidden=true})}frame=requestAnimationFrame(tick)}
+ if(paused){quietPreview();video.pause()}else{syncPreview();if(videoReady){video.hidden=false;video.play().catch(()=>{video.hidden=true})}frame=requestAnimationFrame(tick)}
  paint()
 }
 $('pause').onclick=()=>motion(!paused);
@@ -1613,7 +1641,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#console a,#close')){if(clipMode==='panel')stopClip();dialog.close()}
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
 });
-dialog.onclose=()=>{if(clipMode==='panel'&&!dialog.open)stopClip();if(previewName)$('arrival').close()};
+dialog.onclose=()=>{if(clipMode==='panel'&&!dialog.open)stopClip();if(previewName)$('arrival').close();syncPreview()};
 try{guest=sessionStorage.getItem('playntt.guest')==='1'}catch{}
 const fullscreenButtons=document.querySelectorAll('[data-expand]');
 function syncFullscreen(){
