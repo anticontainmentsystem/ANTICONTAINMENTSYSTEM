@@ -148,7 +148,7 @@ dialog::backdrop{background:radial-gradient(ellipse at center,#04021166,rgba(4,4
 #room{filter:saturate(1.3)}
 header,.wrap{position:relative}
 .bar{padding-block:14px 24px}
-.bar:before{background:radial-gradient(ellipse,#070015 9%,#080414ed 30%,#09051566 54%,transparent 70%)}
+.bar:before{inset:0 -2% -6%;background:linear-gradient(90deg,transparent 5%,#020205f7 18%,#010103 46%,#010103 54%,#020205f7 82%,transparent 95%);mask-image:linear-gradient(#000 90%,transparent)}
 .bar .control,nav a,nav button,.hero .control,dialog#console #close,dialog#console .expand,#games .label,.detail{
  display:inline-flex;justify-content:center;align-items:center;gap:6px;position:relative;isolation:isolate;border-radius:0;clip-path:polygon(23% 0,77% 0,100% 23%,100% 77%,77% 100%,23% 100%,0 77%,0 23%);background:linear-gradient(127deg,#713517,#ffddb1 21%,#a4531c 48%,#663114 68%,#f3be7c);box-shadow:none;color:#ffe2b3
 }
@@ -260,7 +260,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 /* Full height title, with the extra travel of ENTITY extending into the side bays. */
 .bar{grid-template-columns:1fr 70% 1fr;padding:0;margin-top:0}
 #title{position:relative;aspect-ratio:5.2;overflow:visible}
-#logo{position:absolute;width:141%;height:100%;left:-20.5%;inset-block:0;pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 3px 1px #070610) drop-shadow(0 0 9px #ff73115c)}
+#logo{position:absolute;width:141%;height:100%;left:-20.5%;inset-block:0;pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 3px 1px #000) drop-shadow(0 0 6px #ff771239)}
 .bar.lit :is(nav,.menu,.cluster){opacity:0;pointer-events:none}
 .bar :is(nav,.menu,.cluster){transition:opacity .12s}
 .hero{margin-top:clamp(11px,1.15vw,16px)}
@@ -455,24 +455,19 @@ const glyphs={
  T:'M12 12H74M43 12V88',
  I:'M12 12V88'
 };
-const letters=[...'PLAYENTITY'].map((key,i)=>{
- const img=make(320,360),c=img.getContext('2d'),p=new Path2D(glyphs[key]),r=rand(i+4);
+const letters=[...'PLAYENTITY'].map(key=>{
+ const img=make(320,360),c=img.getContext('2d'),p=new Path2D(glyphs[key]);
  c.scale(3,3);c.translate(7,6);c.lineJoin='miter';c.lineCap='square';
  const rail=(w,ink,x=0,y=0)=>{c.save();c.translate(x,y);c.lineWidth=w;c.strokeStyle=ink;c.stroke(p);c.restore()};
- for(let j=8;j>0;j--)rail(30,['#21121b','#6e331a','#210f14','#542109','#af511c','#753417','#3a1810','#130a12'][j-1],j*.22,j);
+ // Polished copper edges and a continuous black enamel channel.
+ for(let j=7;j>0;j--)rail(30,['#120907','#5b2a17','#20100b','#351808','#753613','#291005','#080504'][j-1],j*.22,j);
  const reverse=key==='N'||key==='T';
- rail(30,'#1e0c0d');rail(28,'#ffe3a2',-.5,-.6);rail(26,'#7c3617');
+ rail(30,'#050406');
  if(reverse){
-  rail(24,'#060918');rail(19,'#182338');rail(15,'#040711');rail(11,'#ed7426');rail(8,'#ffbe65');rail(4,'#fff2bc')
+  rail(28,'#ffb56d');rail(25.5,'#49230f');rail(24,'#030305');
+  rail(10,'#b95012');rail(8,'#ffab46');rail(4.8,'#fff0ae');rail(1.2,'#fffce4')
  }else{
-  rail(24,'#ffa746');rail(21,'#ffca71');rail(17,'#ffe6a1');rail(11,'#bc591b');rail(8,'#160c15');rail(3,'#030916')
- }
- c.globalCompositeOperation='source-atop';
- for(let j=0;j<670;j++){c.fillStyle=r()<.5?'#fff4bc3a':'#44100027';c.fillRect(r()*90,r()*100,r()*14,.35)}
- c.globalCompositeOperation='source-over';
- const pins={P:[[14,88],[50,34]],L:[[14,12],[67,88]],A:[[49,36],[13,88],[73,88]],Y:[[13,12],[75,12],[44,88]],N:[[13,88],[75,12]],T:[[12,12],[74,12],[43,88]],E:[[66,12],[66,88]],I:[[12,12],[12,88]]};
- for(let [x,y] of pins[key]){
-  c.fillStyle='#442110';c.fillRect(x-4.5,y-4.5,9,9);c.fillStyle='#65faff';c.fillRect(x-2.7,y-2.7,5.4,5.4);c.fillStyle='#fff';c.fillRect(x-1.5,y-1.5,3,3)
+  rail(28,'#fff3c4');rail(25.5,'#ffaf58');rail(21,'#e77624');rail(19,'#ffd18a');rail(17,'#29140d');rail(15.5,'#020203')
  }
  return {img,p,width:({I:25,E:79,L:79,N:88,Y:88})[key]||86}
 });
@@ -522,7 +517,6 @@ function word(c,w,h,t){
  }
  flash(gate,0,(t-.29)/.56);
  for(const [i,j] of [4,7,9].entries())flash(widths.slice(0,j).reduce((a,b)=>a+b)-span/2-5,0,(t-1.17-i*.08)/.39);
- flash(span/2-10,-50,(t-1.82)/.38);
  c.restore()
 }
 let logoTime=reduce.matches?3:0,drawnTime=-1;
