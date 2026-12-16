@@ -60,17 +60,32 @@ dialog .row,dialog a{width:100%;min-height:41px;justify-content:space-between;pa
 input{width:100%;display:block;font-size:16px;padding:10px 12px;background:#070403;border:1px solid #a95b2a;border-radius:32px;color:#fff;margin:6px auto 10px}
 #guest{margin-top:12px}.skip{color:#ffc68c;min-height:32px}#sample{border-radius:50%}
 @media(max-width:590px),(max-height:590px){
- dialog{--dial:clamp(492px,112vw,560px);width:min(100%,var(--dial));height:min(100dvh,var(--dial));grid-template: minmax(0,1fr)/minmax(0,1fr)}
- #iris{width:calc(1.5 * var(--dial));height:auto;aspect-ratio:1}
- .core{width:min(calc(100% - 28px),calc(.59 * var(--dial)));max-height:min(calc(100dvh - 18px),calc(.63 * var(--dial)));min-width:0;overflow-wrap:anywhere}
- dialog .head{margin-bottom:5px}dialog h2{font-size:19px}dialog p{font-size:14px;margin:7px auto}
- #guest{margin-top:6px}.tabs,.providers{gap:8px}.tabs button,.providers button{min-height:40px;font-size:14px}
- dialog .expand{left:max(12px,calc(50% - var(--dial)*.34))}dialog .expand,dialog #close{width:42px;height:42px;top:max(9px,calc(50% - var(--dial)*.414));right:max(12px,calc(50% - var(--dial)*.34))}
- .action{font-size:14px;padding:10px 23px}.skip{font-size:14px;min-height:38px}
+ dialog{--size:min(96vw,512px);--space:72px;--room:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:var(--size);height:fit-content;min-height:min(var(--size),var(--room));max-height:var(--room);padding:var(--space) 0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ #iris{width:130%;height:130%;max-width:none}
+ .core{width:calc(100% - 76px);max-height:calc(var(--room) - 2 * var(--space));min-width:0;min-height:0;overflow-wrap:anywhere;overscroll-behavior:contain;padding:2px}
+ dialog .head{margin-bottom:6px}dialog h2{font-size:19px}dialog p{font-size:15px;margin:9px auto}
+ #guest{margin-top:7px}.tabs,.providers{gap:8px}.tabs button,.providers button{min-height:44px;font-size:14px}
+ dialog .expand,dialog #close{width:44px;height:44px;top:calc(var(--size)*.135 - 12px);right:calc(var(--size)*.135 - 12px)}
+ dialog .expand{left:calc(var(--size)*.135 - 12px);right:auto}
+ dialog .row,dialog a:not(.expand){min-height:44px;padding:4px 12px}
+ dialog .row svg{flex-shrink:0}
+ .action{font-size:14px;padding:10px 19px}.skip{font-size:14px;min-height:44px}
 }
-dialog .expand{right:auto} .expand{font-size:23px} @media(max-height:370px){
- dialog .head{margin-bottom:0}dialog p{margin:3px auto;font-size:13px}
- .tabs button,.providers button{min-height:34px}dialog input{margin:3px auto;padding:7px 12px}#guest{margin-top:3px}
+.expand{font-size:23px}
+@media(max-height:550px){
+ dialog{--space:46px;min-height:min(345px,var(--room))}
+ dialog .expand,dialog #close{top:12px;right:22px}dialog .expand{left:22px;right:auto}
+ .core{width:calc(100% - 106px)}
+ dialog .head{margin-bottom:0}dialog p{margin:4px auto;font-size:14px}
+ .tabs button,.providers button{min-height:36px}dialog input{margin:3px auto;padding:7px 12px}#guest{margin-top:3px}
+}
+@media(max-height:400px) and (min-width:520px){
+ dialog.auth #inside{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:center}
+ dialog.auth .tabs,dialog.auth #guest{grid-column:1}
+ dialog.auth p{grid-column:1;grid-row:2}
+ dialog.auth form,.providers{grid-column:2;grid-row:1/4}
+ dialog.auth .providers{flex-direction:column}
+ dialog.auth #guest{padding:6px 10px;font-size:13px}
 }
 @media(max-width:360px){.control{width:32px;height:36px}.bar{gap:0}.cluster{gap:0}.label{font-size:10px}#games .head{gap:0}#games h2:before,#games h2:after{margin:0 7px}}
 @media(min-width:600px){.hero{aspect-ratio:2}.bar{padding:14px 0;gap:23px}.cluster{gap:14px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -259,7 +274,34 @@ function conduit(c,path,width){
  c.restore()
 }
 // The iris and its radial traces are part of the dialog itself.
+const smallPanel=matchMedia('(max-width:590px),(max-height:590px)');
+function phoneIris(t){
+ const w=dialog.clientWidth,h=dialog.clientHeight;
+ if(!w||!h)return;
+ const width=Math.round(w*2.6),height=Math.round(h*2.6);
+ if(iris.width!==width||iris.height!==height){iris.width=width;iris.height=height}
+ const c=iris.getContext('2d');c.save();c.clearRect(0,0,width,height);c.translate(width/2,height/2);c.scale(width/(1.3*w),height/(1.3*h));
+ const x=w/2,y=h/2,r=Math.min(x,y,innerHeight<=550?86:Infinity),g=metal(c,x);
+ function edge(d,color,thick,n=0,fill=.5,speed=0){
+  c.beginPath();c.roundRect(-x+d,-y+d,w-2*d,h-2*d,r-d);
+  const unit=(4*(x+y-2*r)+2*Math.PI*(r-d))/n;
+  c.setLineDash(n?[unit*fill,unit*(1-fill)]:[]);c.lineDashOffset=t*speed;c.lineWidth=thick;c.strokeStyle=color;c.stroke()
+ }
+ for(let j of [-1,1])for(let k of [-1,1]){
+  c.save();c.scale(j,k);
+  conduit(c,[[x-7,y-r],[x+13,y-r],[x+13,y-r+38],[x+36,y-r+38],[x+36,y+67]],4);
+  rad(c,x+13,y-r+38,12,'rgba(255,142,40,'+(.68+.3*Math.cos(t*3))+')');c.restore()
+ }
+ c.beginPath();c.roundRect(-x+11,-y+11,w-22,h-22,r-11);c.fillStyle='#0e0603';c.fill();
+ rad(c,0,-y+55,130,'#85370f42');
+ edge(8,g,14,Math.round((w+h)/14),.59,14);edge(15,g,6);edge(20,'#c1652e',3,89,.64,-18);edge(25,g,4,10,.92,10);edge(29,'#ffb877',1);
+ edge(25,'#ffdb99',2,4,.045,-72);
+ c.restore()
+}
+new ResizeObserver(()=>{if(dialog.open)drawIris(clock)}).observe(dialog);
 function drawIris(t){
+ if(smallPanel.matches)return phoneIris(t);
+ if(iris.width!==1080||iris.height!==1080)iris.width=iris.height=1080;
  const c=iris.getContext('2d');c.save();c.clearRect(0,0,1080,1080);c.translate(540,540);
  const g=metal(c,340);
  for(let j=0;j<16;j++){
