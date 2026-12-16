@@ -32,7 +32,7 @@ h2,h3,p{margin:0}h2,h3,.info b{letter-spacing:.1em;font-size:clamp(19px,2.1vw,28
 #games h2:before,#games h2:after{content:"◆";font-size:12px;color:var(--c);margin:0 14px;vertical-align:middle}
 #games .control{width:auto;background:none;font-size:11px;padding:6px;gap:7px}
 #grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 0}
-.card{position:relative;width:100%;max-width:395px;justify-self:center;isolation:isolate;padding:4% 0 10px;text-shadow:0 2px 5px black;outline-offset:-8px}
+.card{overflow:clip;position:relative;width:100%;max-width:395px;justify-self:center;isolation:isolate;padding:4% 0 10px;text-shadow:0 2px 5px black;outline-offset:-8px}
 .card canvas{display:block;margin:auto;width:73%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 3px #281103,0 0 0 5px #e49955,0 0 0 10px #1a0e07,0 0 30px 10px #070300;transition:scale .4s}
 .card:before,.card:after{content:"";position:absolute;top:0;left:9.5%;width:81%;aspect-ratio:1;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(from 5deg,#ffbf7f 0deg 1deg,#7a3713 1deg 3deg,transparent 3deg 5deg);mask:radial-gradient(closest-side,transparent 91%,black 92% 97%,transparent 98%);animation:spin 58s linear infinite}
 .card:after{background:conic-gradient(transparent 5%,#ffd591 12%,#7b3115 17%,transparent 20% 52%,#f7a45d 56%,transparent 61%);mask:radial-gradient(closest-side,transparent 96%,black 97%);animation:spin 13s linear infinite reverse}
