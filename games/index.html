@@ -188,6 +188,17 @@ dialog#console #close,dialog#console .expand{position:absolute}
 #arrival button:not(.gemBtn){color:#ffda9e;text-shadow:none}
 #arrival .gemBtn .emblem{order:2;width:20px}
 #arrival button:hover{filter:brightness(1.26)}
+/* One pulse per button, starting after the title reveal. */
+@media(prefers-reduced-motion:no-preference){
+ #arrival[open]{--lift:1.065}
+ #arrival[open] button{animation:entryPulse 6s ease-in-out 2.25s infinite;transform-origin:center}
+ #arrival[open] button:nth-child(2){animation-delay:4.25s}
+ #arrival[open] button:nth-child(3){animation-delay:6.25s}
+ .still #arrival[open] button{animation:none}
+ #arrival[open]:focus-within button,main:has(+ #console[open]) #arrival[open] button{animation-play-state:paused}
+ @keyframes entryPulse{0%,30%,100%{scale:1}14%{scale:var(--lift)}}
+}
+@media(max-width:720px){#arrival[open]{--lift:1.045}}
 #arrival[open]+#games{padding-top:6px}
 #games .head{position:relative;width:max-content;max-width:100%;padding:22px 36px;gap:18px;margin:auto auto 12px;background:radial-gradient(ellipse closest-side,#070411 43%,#04000adc 75%,transparent)}
 #games h2:before,#games h2:after{display:none}
