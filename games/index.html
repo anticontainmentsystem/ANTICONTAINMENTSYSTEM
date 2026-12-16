@@ -53,15 +53,26 @@ dialog::backdrop{background:radial-gradient(ellipse closest-side,#070301c9,#0703
 #iris{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:150%;height:150%;pointer-events:none;z-index:-1}
 .core{width:71%;max-height:min(68%,88dvh);overflow:auto;scrollbar-width:thin;scrollbar-color:#c97643 transparent;padding:4px 6px}
 dialog .head{margin:0 0 12px;position:static}dialog h2{font-size:clamp(16px,4.7vw,25px);text-shadow:0 0 18px #d76f30}
-#close{position:absolute;top:13%;right:13%;font-size:18px;background:#180a04;box-shadow:0 0 0 2px #dd955a,0 0 18px #ba5e1f}
+dialog .expand{left:13%;font-size:24px}dialog .expand,#close{position:absolute;top:13%;right:13%;font-size:18px;background:#180a04;box-shadow:0 0 0 2px #dd955a,0 0 18px #ba5e1f}
 dialog p{margin:12px auto;color:#ebc5a5;font-size:15px;max-width:32ch}
 dialog .row,dialog a{width:100%;min-height:41px;justify-content:space-between;padding:4px 8px;font-size:15px}dialog a{display:block}
 .tabs,.providers{gap:18px}.tabs button,.providers button{min-height:38px;font-size:14px;font-weight:bold}.tabs button{padding:0 12px;color:#c3997a}.tabs button[aria-pressed=true]{color:#ffcb8c;background:radial-gradient(ellipse at bottom,#933b13aa,transparent 70%);box-shadow:inset 0 -2px #ffa95c}.providers button{color:#ccaa8b;font-weight:500}.providers button:before{content:"◇ ";color:var(--c)}
 input{width:100%;display:block;font-size:16px;padding:10px 12px;background:#070403;border:1px solid #a95b2a;border-radius:32px;color:#fff;margin:6px auto 10px}
 #guest{margin-top:12px}.skip{color:#ffc68c;min-height:32px}#sample{border-radius:50%}
-@media(max-width:530px){dialog{height:min(119vw,530px)}.core{width:76%;max-height:min(74%,90dvh)}dialog .head{margin-bottom:5px}dialog p{font-size:13px;margin:7px auto}#guest{margin-top:6px}.tabs,.providers{gap:8px}.tabs button,.providers button{min-height:33px;font-size:13px}#close{top:9%;right:12%}.action{font-size:13px;padding:10px 24px}.skip{font-size:13px}}
-@media(max-height:590px){dialog{height:98dvh;max-width:125dvh}.core{max-height:77dvh}#close{top:5%;right:8%}}
-@media(max-width:360px){.control{width:32px;height:36px}.bar{gap:0}.cluster{gap:0}.label{font-size:10px}.providers{display:none}#games .head{gap:0}#games h2:before,#games h2:after{margin:0 7px}}
+@media(max-width:590px),(max-height:590px){
+ dialog{--dial:clamp(492px,112vw,560px);width:min(100%,var(--dial));height:min(100dvh,var(--dial));grid-template: minmax(0,1fr)/minmax(0,1fr)}
+ #iris{width:calc(1.5 * var(--dial));height:auto;aspect-ratio:1}
+ .core{width:min(calc(100% - 28px),calc(.59 * var(--dial)));max-height:min(calc(100dvh - 18px),calc(.63 * var(--dial)));min-width:0;overflow-wrap:anywhere}
+ dialog .head{margin-bottom:5px}dialog h2{font-size:19px}dialog p{font-size:14px;margin:7px auto}
+ #guest{margin-top:6px}.tabs,.providers{gap:8px}.tabs button,.providers button{min-height:40px;font-size:14px}
+ dialog .expand{left:max(12px,calc(50% - var(--dial)*.34))}dialog .expand,dialog #close{width:42px;height:42px;top:max(9px,calc(50% - var(--dial)*.414));right:max(12px,calc(50% - var(--dial)*.34))}
+ .action{font-size:14px;padding:10px 23px}.skip{font-size:14px;min-height:38px}
+}
+dialog .expand{right:auto} .expand{font-size:23px} @media(max-height:370px){
+ dialog .head{margin-bottom:0}dialog p{margin:3px auto;font-size:13px}
+ .tabs button,.providers button{min-height:34px}dialog input{margin:3px auto;padding:7px 12px}#guest{margin-top:3px}
+}
+@media(max-width:360px){.control{width:32px;height:36px}.bar{gap:0}.cluster{gap:0}.label{font-size:10px}#games .head{gap:0}#games h2:before,#games h2:after{margin:0 7px}}
 @media(min-width:600px){.hero{aspect-ratio:2}.bar{padding:14px 0;gap:23px}.cluster{gap:14px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:810px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav{display:flex;gap:20px}.menu{display:none}.bar{justify-content:space-between;gap:16px}nav,.bar .cluster{width:195px;flex-shrink:0}.bar .cluster{justify-content:flex-end}#title{max-width:48%}.wide{display:inline}.user{width:auto;gap:8px;background:none}}
 @media(min-width:1024px){.hero{aspect-ratio:3}#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -80,14 +91,14 @@ input{width:100%;display:block;font-size:16px;padding:10px 12px;background:#0704
 <section class="hero" aria-label="Featured video">
 <canvas id="aperture" aria-hidden="true"></canvas><canvas id="trim" aria-hidden="true"></canvas>
 <video muted playsinline loop hidden preload="none" aria-label="Featured video"></video>
-<div class="cluster"><button id="replay" aria-label="Replay" class="control"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a9 9 0 1 1 1 7"/></svg></button>
+<div class="cluster"><button class="control expand" data-expand></button><button id="replay" aria-label="Replay" class="control"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a9 9 0 1 1 1 7"/></svg></button>
 <button id="pause" class="control" aria-label="Pause motion"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 </section>
 <section id="games"><div class="head"><h2>Games</h2><button class="control label" data-open="Search">Browse all <span aria-hidden="true">↗</span></button></div><div id="grid"></div></section>
 <section id="news"><div><div class="label">Studio news</div><h3>First up, QUBIT</h3><p>A quantum puzzle game from NINETENTWO is on its way.</p></div><button class="action" data-open="QUBIT">Game preview <span aria-hidden="true">↗</span></button></section>
 <footer><a href="https://anticontainmentsystem.com/" target="_top">↖ NINETENTWO</a><button data-open="Events">Events &amp; offers</button><button data-open="Help">Help</button><button data-open="About">About</button></footer>
 </main>
-<dialog aria-labelledby="heading"><canvas id="iris" aria-hidden="true" width="1080" height="1080"></canvas><div class="core"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Close" class="control">✕</button></div><div id="inside"></div></div></dialog>
+<dialog aria-labelledby="heading"><canvas id="iris" aria-hidden="true" width="1080" height="1080"></canvas><button class="control expand" data-expand></button><div class="core"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Close" class="control">✕</button></div><div id="inside"></div></div></dialog>
 <script>
 'use strict';
 // Optional matched video files. Leave a slot empty for the procedural wordmark.
@@ -474,6 +485,25 @@ document.addEventListener('click',e=>{
 });
 dialog.onclose=()=>{if(dialog.classList.contains('auth')&&!guest){guest=true;try{sessionStorage.setItem('playntt.guest','1')}catch{}}};
 try{guest=sessionStorage.getItem('playntt.guest')==='1'}catch{}
+const fullscreenButtons=document.querySelectorAll('[data-expand]');
+function syncFullscreen(){
+ const on=!!document.fullscreenElement;
+ for(const el of fullscreenButtons){
+  el.setAttribute('aria-label',on?'Exit full screen':'Full screen');
+  el.textContent=on?'↙':'⛶'
+ }
+}
+for(const el of fullscreenButtons)el.onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch{
+  el.hidden=true;
+  const link=document.createElement('a');link.href='https://anticontainmentsystem.com/games/';link.target='_blank';link.rel='noopener';link.textContent='↗';link.className=el.className;link.setAttribute('aria-label','Open full page');el.after(link)
+ }
+};
+document.addEventListener('fullscreenchange',syncFullscreen);
+syncFullscreen();
 if(!guest)openPanel('Sign in');
 </script>
 </body></html>
