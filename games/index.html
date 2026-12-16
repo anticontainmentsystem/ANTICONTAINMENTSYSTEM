@@ -257,6 +257,67 @@ dialog#console #close,dialog#console .expand{position:absolute}
 .transmit{background:repeating-linear-gradient(90deg,#ffbc66 0 3px,#4d2516 3px 7px);box-shadow:none}
 .emblem,.bar .emblem,.hero .emblem{stroke-linecap:square;stroke-linejoin:miter}
 
+/* Full height title, with the extra travel of ENTITY extending into the side bays. */
+.bar{grid-template-columns:1fr 70% 1fr;padding:0;margin-top:0}
+#title{position:relative;aspect-ratio:5.2;overflow:visible}
+#logo{position:absolute;width:141%;height:100%;left:-20.5%;inset-block:0;pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 3px 1px #070610) drop-shadow(0 0 9px #ff73115c)}
+.bar.lit :is(nav,.menu,.cluster){opacity:0;pointer-events:none}
+.bar :is(nav,.menu,.cluster){transition:opacity .12s}
+.hero{margin-top:clamp(11px,1.15vw,16px)}
+@media(min-width:1111px){nav a,nav button{width:min(4.05vw,56px);font-size:clamp(8px,.78vw,11px)}nav{gap:3px}}
+@media(max-width:1110px){#title{aspect-ratio:4.4}.bar{grid-template-columns:1fr 72% 1fr}.hero{margin-top:1.8vw}}
+@media(min-width:721px) and (max-width:820px){.bar .cluster{gap:3px}.bar .cluster .control{width:40px}}
+@media(max-width:720px){#title{aspect-ratio:4.15}.hero{margin-top:4.2vw}}
+#grid{gap:clamp(12px,1.4vw,24px)}
+.card{padding:14px 0 3px;overflow:visible;filter:drop-shadow(0 5px 8px #000)}
+.card canvas,#sample{clip-path:none;box-shadow:none;width:100%}
+.card .info{margin:-7% auto 0;width:89%;padding:14px 6px 9px;background:#090916;clip-path:polygon(0 0,100% 0,100% 68%,93% 68%,93% 86%,82% 86%,82% 100%,18% 100%,18% 86%,7% 86%,7% 68%,0 68%);box-shadow:inset 0 3px #e8a15e,inset 0 -3px #b76630,inset 0 0 25px #7c341b}
+.card .tag{top:1px;box-shadow:inset 0 2px #ffe2a2,inset 0 -3px #572611}
+.card:is(:hover,:focus-visible) .info{background:#062841}
+#console{--beam:#73efff;--cut:polygon(0 7px,9px 7px,9px 0,calc(100% - 9px) 0,calc(100% - 9px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 9px) calc(100% - 7px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 7px),0 calc(100% - 7px))}
+#console .core{width:calc(100% - 100px);max-height:calc(100% - 134px)}
+#console .head{margin:0 auto 10px}
+#console #heading{font-weight:900;letter-spacing:.13em;color:#fff5e0;text-wrap:balance}
+#console #close,#console .expand{top:31px;width:42px;height:42px;right:32px}
+#console .expand{left:32px;right:auto}
+#console p{max-width:38ch;color:#fff1d9;text-wrap:pretty}
+#console .row,#console a:not(.expand),#console .tabs button,#console .providers button{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#3c201d,#131423 33%,#080d19 76%,#45231d);box-shadow:inset 0 1px #c97a46,inset 0 -2px #74391e;clip-path:var(--cut);padding:7px 16px;color:#ffe3c1;margin:4px 0}
+#console .row .emblem:first-child,#console a .emblem:first-child{color:var(--beam);width:21px}
+#console .row .emblem:last-child{margin-left:auto;width:16px}
+#console .row:hover,#console a:hover,#console .tabs [aria-pressed=true]{background:#0a3549;color:#fff;box-shadow:inset 0 2px var(--beam)}
+#console .tabs,#console .providers{gap:6px}
+#console .tabs button,#console .providers button{flex:1;justify-content:center;padding-inline:6px}
+#console .providers button{color:#ebc498;opacity:.75}
+#console input{background:#040a16;box-shadow:inset 4px 0 var(--beam),inset 0 0 19px #16314a;padding-left:14px}
+#console .action{min-width:70%;margin-top:7px}
+#console #sample{margin:0 auto;max-width:min(95%,40dvh,360px)}
+#console .insignia{width:100%;height:86px;display:block;margin:auto}
+#console :is(.list,.auth) .insignia{height:52px}
+#console.list .insignia{height:70px}
+#console.list #inside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+#console.list #inside p{grid-column:1/-1}
+#console.list .row{padding:6px 11px;gap:6px;font-size:14px}
+#console .decklinks{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#console .decklinks .row{width:auto;font-size:14px}
+#console .hint{display:flex;align-items:center;gap:16px;text-align:left;margin:9px 0;font-size:14px;color:#ffe2c7}
+#console .hint svg{color:var(--beam);width:27px}
+@media(max-width:590px),(max-height:590px){
+ #console{--space:63px}
+ #console .core{width:calc(100% - 78px);max-height:calc(var(--room) - 2 * var(--space))}
+ #console .insignia{height:60px}
+ #console #close,#console .expand{top:21px;right:24px}
+ #console .expand{left:24px;right:auto}
+ #console #heading{font-size:18px;letter-spacing:.06em}
+ #console .head{margin-bottom:6px}
+ #console .row{font-size:14px;padding:6px 11px;gap:8px}
+ #console .tabs button,#console .providers button{font-size:13px}
+ #console.list #inside{display:block}
+ #console.list .row{min-height:39px;margin:2px 0}
+ #console.list .insignia{display:none}
+}
+@media(max-height:650px){#console .insignia{display:none}#console .tabs button,#console .providers button{min-height:36px}#console .head{margin:0}#console p{font-size:14px}}
+@media(max-height:450px){#console{--space:39px}#console .core{width:calc(100% - 114px)}#console #close,#console .expand{top:14px}#console.list #inside{display:grid}#console.list .row{font-size:12px;min-height:32px;padding:3px 7px}#console #sample{max-width:42%}#console .hint{margin:2px 0;font-size:12px}#console .row{min-height:34px}}
+
 </style>
 </head>
 <body>
@@ -295,7 +356,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 <button class="port" id="toTop"><i data-icon="top"></i><span>Top</span></button>
 </footer>
 </main>
-<dialog id="console" aria-labelledby="heading"><canvas id="iris" aria-hidden="true" width="1080" height="1080"></canvas><button class="control expand" data-expand></button><div class="core"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Close" class="control">✕</button></div><div id="inside"></div></div></dialog>
+<dialog id="console" aria-labelledby="heading"><canvas id="iris" aria-hidden="true" width="1080" height="1080"></canvas><button class="control expand" data-expand></button><div class="core"><canvas id="crest" class="insignia" width="760" height="160" aria-hidden="true"></canvas><div class="head"><h2 id="heading"></h2><button id="close" aria-label="Close" class="control">✕</button></div><div id="inside"></div></div></dialog>
 <script>
 'use strict';
 // Optional matched video files. Leave a slot empty for the procedural wordmark.
@@ -386,7 +447,7 @@ function faceplate(c,x,y,r){
 // Each letter is a separate run of folded copper busbar. The central cut stays open.
 const glyphs={
  P:'M14 88V12H73V55H37V34H50',
- L:'M14 12V88H67V66H40',
+ L:'M14 12V88H67',
  A:'M13 88V12H73V88M13 62H49V36',
  Y:'M13 12V49H75V12M44 49V88',
  E:'M66 12H13V88H66M13 50H55',
@@ -398,14 +459,18 @@ const letters=[...'PLAYENTITY'].map((key,i)=>{
  const img=make(320,360),c=img.getContext('2d'),p=new Path2D(glyphs[key]),r=rand(i+4);
  c.scale(3,3);c.translate(7,6);c.lineJoin='miter';c.lineCap='square';
  const rail=(w,ink,x=0,y=0)=>{c.save();c.translate(x,y);c.lineWidth=w;c.strokeStyle=ink;c.stroke(p);c.restore()};
- for(let j=8;j>0;j--)rail(26,['#21121b','#6e331a','#210f14','#542109','#af511c','#753417','#3a1810','#130a12'][j-1],j*.22,j);
- rail(26,'#130a11');rail(24,'#ffecd3',-.65,-.8);rail(23,'#6a3017',.54,.58);
- rail(21,'#ee9a4e');rail(18,'#ffba64');rail(15,'#ffe3a0');rail(11,'#b4541c');rail(9,'#38140b');rail(7,'#090b14');
- rail(2.4,'#ff7118');rail(.95,'#fff9c2');
+ for(let j=8;j>0;j--)rail(30,['#21121b','#6e331a','#210f14','#542109','#af511c','#753417','#3a1810','#130a12'][j-1],j*.22,j);
+ const reverse=key==='N'||key==='T';
+ rail(30,'#1e0c0d');rail(28,'#ffe3a2',-.5,-.6);rail(26,'#7c3617');
+ if(reverse){
+  rail(24,'#060918');rail(19,'#182338');rail(15,'#040711');rail(11,'#ed7426');rail(8,'#ffbe65');rail(4,'#fff2bc')
+ }else{
+  rail(24,'#ffa746');rail(21,'#ffca71');rail(17,'#ffe6a1');rail(11,'#bc591b');rail(8,'#160c15');rail(3,'#030916')
+ }
  c.globalCompositeOperation='source-atop';
  for(let j=0;j<670;j++){c.fillStyle=r()<.5?'#fff4bc3a':'#44100027';c.fillRect(r()*90,r()*100,r()*14,.35)}
  c.globalCompositeOperation='source-over';
- const pins={P:[[14,88],[50,34]],L:[[14,12],[40,66]],A:[[49,36],[13,88],[73,88]],Y:[[13,12],[75,12],[44,88]],N:[[13,88],[75,12]],T:[[12,12],[74,12],[43,88]],E:[[66,12],[66,88]],I:[[12,12],[12,88]]};
+ const pins={P:[[14,88],[50,34]],L:[[14,12],[67,88]],A:[[49,36],[13,88],[73,88]],Y:[[13,12],[75,12],[44,88]],N:[[13,88],[75,12]],T:[[12,12],[74,12],[43,88]],E:[[66,12],[66,88]],I:[[12,12],[12,88]]};
  for(let [x,y] of pins[key]){
   c.fillStyle='#442110';c.fillRect(x-4.5,y-4.5,9,9);c.fillStyle='#65faff';c.fillRect(x-2.7,y-2.7,5.4,5.4);c.fillStyle='#fff';c.fillRect(x-1.5,y-1.5,3,3)
  }
@@ -415,8 +480,9 @@ function word(c,w,h,t){
  const ease=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
  const open=ease((t-.32)/.46),fold=[1.04,1.12,1.2].map(a=>ease((t-a)/.32));
  const widths=letters.map((l,i)=>(l.width+9)*(i<4?1:open)*(1-([4,7,9].includes(i)?fold[[4,7,9].indexOf(i)]:0)));
- const size=w/906,span=widths.reduce((a,b)=>a+b)-9;
- c.save();c.translate(w/2,h/2);c.scale(size,size*1.15);
+ const size=w/904,span=widths.reduce((a,b)=>a+b)-9;
+ c.save();c.translate(w/2-size*1.55,h/2);c.scale(size,h/117);
+ titleCanvas.parentElement.parentElement.classList.toggle('lit',t>.45&&t<1.52);
  let x=-span/2;
  const gate=x+widths.slice(0,4).reduce((a,b)=>a+b)-5;
  if(open<1)for(let i=4;i<10;i++)widths[i]=letters[i].width+9;
@@ -438,8 +504,8 @@ function word(c,w,h,t){
   if(slot>.01){
    c.save();
    if(i>=4){
-    const left=Math.max(x-3,gate);
-    c.beginPath();c.rect(left,-75,Math.max(0,x+slot-4-left),150);c.clip()
+    const left=Math.max(x-5,gate);
+    c.beginPath();c.rect(left,-75,Math.max(0,x+slot-2-left),150);c.clip()
    }
    const pos=x+slot-9-l.width;
    c.drawImage(l.img,pos-7,-60,320/3,120);
@@ -1004,32 +1070,73 @@ function conduit(c,path,width){
  for(const [f,col] of [[1.45,'#090301'],[1.1,'#633116'],[1,'#ed9352'],[.84,'#9c4c1e'],[.56,'#3d1607'],[.22,'#b55a23']])line(c,path,col,width*f);
  c.restore()
 }
+// The end stops and rails share the same pitch at all four corners.
+function armor(c,x,y,t,beam,small){
+ const k=small?.87:1;
+ c.save();c.scale(k,k);x=x/k-3;y=y/k-3;
+ for(const a of [-1,1])for(const b of [-1,1]){
+  c.save();c.scale(a,b);c.translate(x,y);c.scale(-1,-1);
+  const rails=[[[x,6],[x*.48,6],[x*.48,13],[68,13],[68,6],[6,6],[6,63],[14,63],[14,y*.58],[6,y*.58],[6,y]],
+    [[x,22],[x*.55,22],[x*.55,29],[87,29],[87,22],[21,22],[21,49],[32,49],[32,79],[25,79],[25,y]]];
+  for(const route of rails)conduit(c,route,8);
+  c.save();c.setLineDash([19,33,4,71]);c.lineDashOffset=-t*54*a*b;line(c,rails[0],beam,2.8);c.restore();
+  panelEdge(c,[[0,0],[55,0],[55,11],[35,11],[35,33],[13,33],[13,55],[0,55]],4);
+  panelEdge(c,[[42,16],[74,16],[74,33],[58,33],[58,43],[42,43]],4);
+  for(let i=0;i<6;i++)line(c,[[46+i*4,20],[46+i*4,28]],'#35120c',2);
+  rivet(c,16,16,9);rivet(c,49,36,4);
+  for(let j=0;j<2;j++){
+   c.save();if(j)c.transform(0,1,1,0,0,0);
+   const r=j?y:x;
+   c.translate(r,0);c.fillStyle='#050813';c.fillRect(-r*.37,4,r*.38,21);
+   for(let n=0;n<r*.32;n+=6){
+    c.fillStyle=n/r<.19+.13*Math.sin(2*t+j+a*b)?beam:'#443236';
+    c.fillRect(-n-5,11,3.5,7)
+   }
+   panelEdge(c,[[-r*.45,1],[0,1],[0,7],[-r*.33,7],[-r*.33,22],[-r*.45,22]],3);
+   rivet(c,-r*.39,11,4);
+   c.restore()
+  }
+  c.restore()
+ }
+ c.restore()
+}
 function drawIris(t){
  const w=dialog.clientWidth,h=dialog.clientHeight;
  if(!w||!h)return;
- const width=Math.round(w*2.6),height=Math.round(h*2.6);
- if(iris.width!==width||iris.height!==height){iris.width=width;iris.height=height}
- const c=iris.getContext('2d');c.save();c.clearRect(0,0,width,height);c.translate(width/2,height/2);c.scale(width/(1.3*w),height/(1.3*h));
- const x=w/2,y=h/2,r=32,g=metal(c,x);
- function edge(d,color,thick,n=0,fill=.5,speed=0){
-  c.beginPath();c.rect(-x+d,-y+d,w-2*d,h-2*d);
-  const unit=(4*(x+y-2*r)+2*Math.PI*(r-d))/n;
-  c.setLineDash(n?[unit*fill,unit*(1-fill)]:[]);c.lineDashOffset=t*speed;c.lineWidth=thick;c.strokeStyle=color;c.stroke()
- }
- for(let j of [-1,1])for(let k of [-1,1]){
-  c.save();c.scale(j,k);
-  conduit(c,[[x-7,y-r],[x+13,y-r],[x+13,y-r+38],[x+36,y-r+38],[x+36,y+67]],4);
-  rad(c,x+13,y-r+38,12,'rgba(255,142,40,'+(.68+.3*Math.cos(t*3))+')');c.restore()
- }
- c.beginPath();c.rect(-x+11,-y+11,w-22,h-22);c.fillStyle='#0e0603';c.fill();
- faceplate(c,x-12,y-12,r-12);
- edge(9,g,13);edge(17,'#ad6039',2);edge(24,g,6);edge(29,'#ffb877',1);
+ const W=Math.round(w*2.6),H=Math.round(h*2.6);
+ if(iris.width!==W||iris.height!==H){iris.width=W;iris.height=H}
+ const c=iris.getContext('2d'),x=w/2,y=h/2,beam=dialog.style.getPropertyValue('--beam')||'#6cffff';
+ c.save();c.clearRect(0,0,W,H);c.translate(W/2,H/2);c.scale(2,2);
+ const p=new Path2D();p.rect(-x+7,-y+7,w-14,h-14);
+ c.save();c.clip(p);c.fillStyle='#060914';c.fill(p);
  for(let a of [-1,1])for(let b of [-1,1]){
-  c.save();c.scale(a,b);conduit(c,[[x-80,y-9],[x-49,y-9],[x-49,y-24],[x-25,y-24],[x-25,y-55]],7);
-  rivet(c,x-10,y-10,6);c.restore()
+  c.save();c.scale(a,b);c.globalAlpha=.29;rad(c,x*.8,y*.88,x*.86,beam);
+  c.globalAlpha=.35;
+  for(let i=0;i<6;i++){
+   const n=i*9;
+   line(c,[[0,y-29-n],[x*.37+n,y-29-n],[x*.37+n,y-46-n],[x-33-n,y-46-n],[x-33-n,y*.39],[x-45-n,y*.39],[x-45-n,0]],'#a9663c',3)
+  }
+  c.restore()
  }
- finish(c,-x,-y,w,h,.26);edge(25,'#ffdb99',2,4,.045,-72);lens(c,-x*.28,-y+28,x*.52,'#ffad5666');
- c.restore()
+ c.fillStyle='#060a14a8';c.fillRect(-x+35,-y+35,w-70,h-70);
+ finish(c,-x,-y,w,h,.38);c.restore();
+ armor(c,x,y,t,beam,w<460||h<410);c.restore();
+ const crest=$('crest');if(!crest||!crest.offsetHeight)return;
+ const f=crest.getContext('2d');f.clearRect(0,0,760,160);f.save();f.translate(380,79);
+ for(let a of [-1,1]){
+  f.save();f.scale(a,1);
+  for(let n=0;n<4;n++){
+   const j=n*13,route=[[63,3+j],[119+j,3+j],[119+j,-34+j],[230+j,-34+j],[230+j,-6+j],[357,-6+j]];
+   conduit(f,route,6);
+   f.save();f.setLineDash([25,130]);f.lineDashOffset=-t*112+n*35;line(f,route,beam,3);f.restore()
+  }
+  f.restore()
+ }
+ rad(f,0,0,102,beam+'65');
+ f.scale(4*Math.min(1,crest.clientHeight*4.75/crest.clientWidth),4);f.translate(-16,-16);f.lineJoin='miter';
+ const mark=new Path2D(iconPaths[dialog.dataset.icon]);
+ for(let j=4;j>=0;j--){f.save();f.translate(0,j*.7);f.strokeStyle=j?'#683519':beam;f.lineWidth=2.4;f.stroke(mark);f.restore()}
+ f.lineWidth=.62;f.strokeStyle='#ffffea';f.stroke(mark);f.restore()
 }
 new ResizeObserver(()=>{if(dialog.open)drawIris(clock)}).observe(dialog);
 function surround(w,h){
@@ -1250,13 +1357,9 @@ function illustrate(el,t){
   c.globalAlpha=1;
  }
  cast(c,0,0,640,390);
- const width=el.id==='sample'?320:195;
- for(let a of [-1,1])for(let b of [-1,1]){
-  c.save();c.translate(320,195);c.scale(a,b);
-  const u=width-8;conduit(c,[[0,185],[u-55,185],[u-55,161],[u-24,161],[u-24,124],[u,124],[u,0]],10);
-  conduit(c,[[u-49,184],[u,184],[u,139]],6);
-  rivet(c,u-14,173,7);c.restore()
- }
+ c.save();c.translate(320,195);
+ armor(c,el.id==='sample'?320:195,195,t,['#63eeff','#ffb646','#fa9aff','#72ffd1'][i],true);
+ c.restore();
  finish(c,0,0,640,390,.4)
 }
 let frame,dirty=true;
@@ -1300,7 +1403,16 @@ const pages={
  Credits:'Profile credits are planned for a future update. Purchases are unavailable.',
  'Connected accounts':'Google and Microsoft linking is planned. No accounts are connected.'
 };
-const row=n=>'<button class="row" data-open="'+n+'">'+n+arrow+'</button>';
+const badges={'Sign in':'key','Sign up':'join',Profile:'user',Menu:'menu',Help:'help',About:'about',Events:'events',Search:'search','Studio news':'news',Settings:'switches',Customization:'custom',Credits:'credit','My games':'games','Connected accounts':'link',Achievements:'award'};
+Object.assign(iconPaths,{
+ switches:'M3 7H12M18 7H29M12 4H18V10H12ZM3 16H20M26 16H29M20 13H26V19H20ZM3 25H8M14 25H29M8 22H14V28H8Z',
+ credit:'M3 5H29V26H3ZM3 11H29M8 20H16M21 20H24',
+ custom:'M3 3H13V13H3ZM19 3H29V13H19ZM3 19H13V29H3ZM19 24H29M24 19V29',
+ link:'M13 7H4V25H13M19 7H28V25H19M9 16H23',
+ award:'M8 3H24V16L16 22L8 16ZM8 7H3V14H8M24 7H29V14H24M16 22V28M8 28H24M13 10H19M16 7V13'
+});
+const row=n=>'<button class="row" data-open="'+n+'">'+symbol(badges[n]||'games')+'<span>'+n+'</span>'+arrow+'</button>';
+const shortcuts={Events:['Studio news'],About:['My games','Help'],'Studio news':['QUBIT'],'My games':['Search'],Customization:['Profile'],Achievements:['My games'],Credits:['Customization'],'Connected accounts':['Sign in'],Settings:['Help']};
 let guest=false,previewName="";
 function enterGuest(){
  guest=true;try{sessionStorage.setItem('playntt.guest','1')}catch{}
@@ -1319,12 +1431,18 @@ function openPanel(name){
  }else if(name==='Search'){
   html='<input type="search" id="query" aria-label="Search games" placeholder="Search games"><div id="results"></div>'
  }else if(name==='Menu'){
-  html='<a href="#games">Games ↓</a><a href="#news">News ↓</a>'+['Search','Events','Profile','Settings','Help','About'].map(row).join('')
+  html='<a href="#games">'+symbol('games')+'Games ↓</a><a href="#news">'+symbol('news')+'News ↓</a>'+['Search','Events','Profile','Settings','Help','About'].map(row).join('')
  }else if(name==='Settings'){
-  html='<button id="motion" class="row">'+(paused?'Resume':'Pause')+' motion</button>'
+  html='<button id="motion" class="row">'+symbol(paused?'play':'pause')+(paused?'Resume':'Pause')+' motion</button>'
  }else{
   html='<p>'+(pages[name]||'This space is reserved for a future game. More details are coming soon.')+'</p>'+(name==='QUBIT'||/^Preview 0[234]$/.test(name)?'<canvas width="640" height="390" data-art="'+(name==='QUBIT'?0:Number(name.slice(-1))-1)+'" id="sample" style="width:100%"></canvas>':'')
  }
+ dialog.classList.toggle('list',name==='Menu'||name==='Profile');
+ dialog.dataset.icon=badges[name]||'games';
+ dialog.style.setProperty('--beam',({Events:'#ff9b54',Customization:'#d49cff','Sign up':'#ffd274',Credits:'#ffb54d',Achievements:'#ffd571','Studio news':'#ff9959',Help:'#63ffd4'})[name]||'#61eaff');
+ $('crest').hidden=html.includes('id="sample"');
+ if(name==='Help')html=[['games','Choose a game to see its preview.'],['replay','Replay the featured animation from the start.'],['pause','Pause motion across the page, or resume it.'],['full','Expand the page to fill your screen.']].map(([icon,guide])=>'<div class="hint">'+symbol(icon)+guide+'</div>').join('');
+ if(shortcuts[name])html+='<div class="decklinks">'+shortcuts[name].map(row).join('')+'</div>';
  box.innerHTML=html;
  if($('continueGuest'))$('continueGuest').onclick=enterGuest;
  if($('preview'))$('preview').onsubmit=e=>{e.preventDefault();const alias=$('alias').value.trim();if(!alias)return;previewName=alias;$('arrival').close();openPanel('Profile')};
