@@ -15,11 +15,11 @@ body{margin:0;color:var(--cream);background:var(--black);font:16px/1.45 system-u
 .wrap{width:min(94%,1320px);margin:auto}
 .bar,.cluster,.control,.head,footer,.info,.row,.tabs,.providers,nav{display:flex;align-items:center;justify-content:center}
 .bar{position:relative;gap:3px;padding:12px 0;background:radial-gradient(ellipse,#090400 38%,transparent 74%)}
-#title{width:min(61%,620px);min-width:0;display:block;position:relative;z-index:1;flex:1}
+#title{width:min(61%,620px);min-width:0;display:block;position:relative;z-index:5;flex:1}
 #logo{display:block;width:100%;aspect-ratio:5/1;filter:drop-shadow(0 3px 3px black)}
 .cluster{gap:4px}.control{width:40px;height:40px;color:#ffca95;background:radial-gradient(#160a05 47%,#56280b 57%,#080300 60%,#aa6026 64%,transparent 68%);border-radius:0}
 nav,.wide{display:none}
-.hero{position:relative;aspect-ratio:4/3;isolation:isolate;margin:4px auto 0}
+.hero{position:relative;aspect-ratio:4/3;isolation:auto;margin:4px auto 0}
 #aperture,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:polygon(0 28%,10% 0,90% 0,100% 28%,100% 72%,90% 100%,10% 100%,0 72%)}
 #embers,#trim{position:absolute;z-index:1;inset:-8% -3%;width:106%;height:116%;pointer-events:none}
 .hero .cluster{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);z-index:2;gap:10px}
@@ -118,7 +118,7 @@ dialog input{background:#05060a;box-shadow:inset 0 3px 7px #000b;border-color:#7
  dialog:not(.auth) .row,dialog a:not(.expand){font-size:14px;min-height:34px;padding:3px 5px}
 }
 /* Center the wordmark on the stage, independent of the tools on either side. */
-.bar{display:grid;grid-template-columns:1fr minmax(0,64%) 1fr;gap:0;padding:9px 0 16px;isolation:isolate;background:none}
+.bar{display:grid;grid-template-columns:1fr minmax(0,64%) 1fr;gap:0;padding:9px 0 16px;isolation:auto;background:none}
 .bar:before{content:"";position:absolute;inset:-15% -3% -12%;z-index:-1;background:radial-gradient(ellipse at center,#040418 15%,#09030ce6 42%,transparent 73%);pointer-events:none}
 #title{grid-column:2;grid-row:1;width:100%;max-width:none;justify-self:center}
 #logo{aspect-ratio:5.18;filter:drop-shadow(0 4px 2px #180502) drop-shadow(0 0 8px #ff57168c) drop-shadow(0 0 21px #ff691041)}
@@ -262,7 +262,13 @@ dialog#console #close,dialog#console .expand{position:absolute}
 #title{position:relative;aspect-ratio:5.2;overflow:visible}
 #logo{position:absolute;width:141%;height:100%;left:-20.5%;inset-block:0;pointer-events:none;aspect-ratio:auto;filter:drop-shadow(0 3px 1px #000) drop-shadow(0 0 6px #ff771239)}
 .bar.lit :is(nav,.menu,.cluster){opacity:0;pointer-events:none}
-.bar :is(nav,.menu,.cluster){transition:opacity .12s}
+/* Keep the header and hero in one stacking context. Only controls sit above the wordmark. */
+.bar :is(nav,.menu,.cluster){position:relative;z-index:6;transition:opacity .12s}
+.hero .cluster,#feature{z-index:6}
+#afterglow{position:absolute;width:141%;height:100%;left:-20.5%;top:0;pointer-events:none;opacity:0;filter:blur(clamp(3px,.55vw,9px)) drop-shadow(0 0 clamp(5px,1vw,15px) #ff5d00)}
+#afterglow.charged{animation:playnttGlow 3.8s ease-in-out infinite}
+.still #afterglow.charged{animation:none;opacity:.23}
+@keyframes playnttGlow{0%,100%{opacity:.15}50%{opacity:.75}}
 .hero{margin-top:clamp(11px,1.15vw,16px)}
 @media(min-width:1111px){nav a,nav button{width:min(4.05vw,56px);font-size:clamp(8px,.78vw,11px)}nav{gap:3px}}
 @media(max-width:1110px){#title{aspect-ratio:4.4}.bar{grid-template-columns:1fr 72% 1fr}.hero{margin-top:1.8vw}}
@@ -324,7 +330,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 <canvas aria-hidden="true" id="maze"></canvas><canvas id="room" aria-hidden="true"></canvas>
 <header><div class="wrap bar">
 <button class="control menu" aria-label="Menu" data-open="Menu"></button>
-<nav><a href="#games">Games</a><a href="#news">News</a><button data-open="Events">Events</button></nav><button id="title" aria-label="Replay PLAY ENTITY to PLAYNTT"><canvas id="logo"></canvas></button>
+<nav><a href="#games">Games</a><a href="#news">News</a><button data-open="Events">Events</button></nav><button id="title" aria-label="Replay PLAY ENTITY to PLAYNTT"><canvas id="afterglow" aria-hidden="true"></canvas><canvas id="logo"></canvas></button>
 <div class="cluster"><button class="control" aria-label="Search games" data-open="Search"></button>
 <button class="control user" aria-label="Player profile" data-open="Profile"><span class="wide">Guest</span></button></div>
 </div></header>
@@ -1226,7 +1232,17 @@ function paint(){
 
  if(drawnTime!==logoTime){drawnTime=logoTime;
  c=titleCanvas.getContext('2d');c.clearRect(0,0,titleCanvas.width,titleCanvas.height);
- word(c,titleCanvas.width,titleCanvas.height,logoTime)}
+ word(c,titleCanvas.width,titleCanvas.height,logoTime);
+ const glow=$('afterglow'),settled=logoTime>=2.25;
+ if(settled){
+  // Cache a half-resolution silhouette. Only its opacity changes during the pulse.
+  glow.width=titleCanvas.width/2;glow.height=titleCanvas.height/2;
+  const light=glow.getContext('2d');
+  light.drawImage(titleCanvas,0,0,glow.width,glow.height);
+  light.globalCompositeOperation='source-in';light.fillStyle='#ff8427';light.fillRect(0,0,glow.width,glow.height)
+ }
+ glow.classList.toggle('charged',settled)
+ }
  if(deckView||paused)powerDeck(t);if(dialog.open)drawIris(t)
 }
 let bezel;
