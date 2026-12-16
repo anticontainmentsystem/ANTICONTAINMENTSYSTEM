@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found — Anticontainment System</title>
+
+<script>
+const {pathname, search, hash} = window.location;
+const match = /^\/playntt(?:\/(.*))?$/i.exec(pathname);
+if (match) {
+  const tail = match[1] || "";
+  const target = "/PLAYNTT/" + (/^index\.html$/i.test(tail) ? "" : tail);
+  if (target !== pathname) window.location.replace(target + search + hash);
+}
+</script>
+
+<style>body{background:#0c0908;color:#fff2e8;font:1rem system-ui;display:grid;min-height:95vh;place-items:center;text-align:center}a{color:#ffb586;padding:.7em;display:inline-block}</style>
+</head>
+<body><main><h1>Page not found</h1><a href="/">Anticontainment System</a><a href="/PLAYNTT/">Open PLAYNTT</a></main></body>
+</html>
