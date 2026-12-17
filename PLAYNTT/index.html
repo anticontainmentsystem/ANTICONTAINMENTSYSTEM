@@ -1595,8 +1595,9 @@ function openPanel(name){
  dialog.classList.toggle('auth',auth);$('heading').textContent=auth?(signup?'Join PLAYNTT':'Welcome'):name;
  let html='';
  if(auth){
-  html='<div class="tabs">'+['Sign in','Sign up'].map(tab=>'<button aria-pressed="'+(tab===name)+'" data-open="'+tab+'">'+tab+'</button>').join('')+'</div><p>'+(signup?'Try a display name. This preview stays on this page.':'Sign-in is coming soon. Explore as a guest.')+'</p>'+
-   (signup?'<form id="preview"><label class="label" for="alias">Display name</label><input id="alias" autocomplete="off" placeholder="Your player name" maxlength="24" required pattern=".*[^ ].*"><button class="action">Preview profile</button></form>':'<div class="providers"><button disabled>Google</button><button disabled>Microsoft</button></div>')+
+  if(!signup){location.assign('https://playntt-dev.greatcreations.art/#profile');return}
+  html='<div class="tabs">'+['Sign in','Sign up'].map(tab=>'<button aria-pressed="'+(tab===name)+'" data-open="'+tab+'">'+tab+'</button>').join('')+'</div><p>'+'New accounts are in private testing. Try a display name here or sign in with Great Creations.'+'</p>'+
+   '<form id="preview"><label class="label" for="alias">Display name</label><input id="alias" autocomplete="off" placeholder="Your player name" maxlength="24" required pattern=".*[^ ].*"><button class="action">Preview profile</button></form>'+
    '<button id="continueGuest" class="'+(signup?'skip':'action')+'">Continue as guest →</button>'
  }else if(name==='Profile'){
   html='<p id="player"></p>'+row('Sign in')+['My games','Achievements','Customization','Credits','Connected accounts','Settings'].map(row).join('')
