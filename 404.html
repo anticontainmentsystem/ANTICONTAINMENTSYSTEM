@@ -9,7 +9,11 @@
 <script>
 const {pathname, search, hash} = window.location;
 const match = /^\/playntt(?:\/(.*))?$/i.exec(pathname);
-if (match) {
+// Only when Pages handles a profile URL before the edge route takes over.
+const player = /^\/playntt\/p\/([A-Za-z0-9_]{3,25})\/?$/i.exec(pathname);
+if (player && player[1].split("_").length <= 3) {
+  window.location.replace("https://playntt-dev.greatcreations.art/p/" + player[1]);
+} else if (match) {
   const tail = match[1] || "";
   const target = "/PLAYNTT/" + (/^index\.html$/i.test(tail) ? "" : tail);
   if (target !== pathname) window.location.replace(target + search + hash);
