@@ -1592,7 +1592,7 @@ Object.assign(iconPaths,{
 });
 const row=n=>'<button class="row" data-open="'+n+'">'+symbol(badges[n]||'games')+'<span>'+n+'</span>'+arrow+'</button>';
 const shortcuts={Events:['Studio news'],About:['My games','Help'],'Studio news':['QUBIT'],'My games':['Search'],Customization:['Profile'],Achievements:['My games'],Credits:['Customization'],'Connected accounts':['Sign in'],Settings:['Help']};
-let guest=false,previewName="";
+let guest=false;
 function enterGuest(){
  guest=true;try{sessionStorage.setItem('playntt.guest','1')}catch{}
  $('arrival').close();dialog.close();if(paused)paint()
@@ -1624,10 +1624,8 @@ function openPanel(name,returning=false){
  dialog.classList.toggle('auth',auth);$('heading').textContent=auth?(signup?'Join PLAYNTT':'Welcome'):name;
  let html='';
  if(auth){
-  if(!signup){location.assign('https://playntt-dev.greatcreations.art/#profile');return}
-  html='<div class="tabs">'+['Sign in','Sign up'].map(tab=>'<button aria-pressed="'+(tab===name)+'" data-open="'+tab+'">'+tab+'</button>').join('')+'</div><p>'+'New accounts are in private testing. Try a display name here or sign in with Great Creations.'+'</p>'+
-   '<form id="preview"><label class="label" for="alias">Display name</label><input id="alias" autocomplete="off" placeholder="Your player name" maxlength="24" required pattern=".*[^ ].*"><button class="action">Preview profile</button></form>'+
-   '<button id="continueGuest" class="'+(signup?'skip':'action')+'">Continue as guest →</button>'
+  location.assign('https://studios.greatcreations.art/gc/authorize-playntt'+(signup?'':'#signin'));
+  return;
  }else if(name==='Profile'){
   html='<p id="player"></p>'+row('Sign in')+['My games','Achievements','Customization','Credits','Connected accounts','Settings'].map(row).join('')
  }else if(name==='Search'){
@@ -1649,8 +1647,7 @@ function openPanel(name,returning=false){
  if(name==='QUBIT')html='<div class="screen" id="screen"><canvas width="640" height="390" data-art="0" id="sample" aria-hidden="true"></canvas></div><p>'+pages.QUBIT+'</p><div class="clipControls"><button class="row" id="clipPlay">Play</button><button class="row" id="clipSound">Mute</button></div>';
  box.innerHTML=html;
  if($('continueGuest'))$('continueGuest').onclick=enterGuest;
- if($('preview'))$('preview').onsubmit=e=>{e.preventDefault();const alias=$('alias').value.trim();if(!alias)return;previewName=alias;$('arrival').close();openPanel('Profile')};
- if($('player'))$('player').textContent=previewName?previewName+' · Local preview only. No account created.':'Guest · No account connected';
+ if($('player'))$('player').textContent='Guest · No account connected';
  if($('motion'))$('motion').onclick=()=>{motion(!paused);openPanel('Settings')};
  if($('sample'))illustrate($('sample'),clock);
  if($('query')){
@@ -1671,7 +1668,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#console a,#close')){if(clipMode==='panel')stopClip();dialog.close()}
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
 });
-dialog.onclose=()=>{if(clipMode==='panel'&&!dialog.open)stopClip();if(previewName)$('arrival').close();syncPreview()};
+dialog.onclose=()=>{if(clipMode==='panel'&&!dialog.open)stopClip();syncPreview()};
 try{guest=sessionStorage.getItem('playntt.guest')==='1'}catch{}
 const fullscreenButtons=document.querySelectorAll('[data-expand]');
 function syncFullscreen(){
