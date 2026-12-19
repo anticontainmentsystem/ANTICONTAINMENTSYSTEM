@@ -1651,7 +1651,7 @@ function openPanel(name,returning=false){
  dialog.classList.toggle('auth',auth);$('heading').textContent=auth?(signup?'Join PLAYNTT':'Welcome'):name;
  let html='';
  if(auth){
-  location.assign('https://studios.greatcreations.art/gc/authorize-playntt'+(signup?'':'#signin'));
+  location.assign('https://playntt.greatcreations.art/'+(signup?'signup':'signin'));
   return;
  }else if(name==='Profile'){
   html='<p id="player"></p>'+row('Sign in')+['My games','Achievements','Customization','Credits','Connected accounts','Settings'].map(row).join('')
