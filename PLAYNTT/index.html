@@ -334,6 +334,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 #console.list .insignia{height:70px}
 #console.list #inside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
 #console.list #inside p{grid-column:1/-1}
+#console #player{max-width:43ch;line-height:1.55;margin:8px auto 16px}
 #console.list .row{padding:6px 11px;gap:6px;font-size:14px}
 #console .decklinks{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
 #console .decklinks .row{width:auto;font-size:14px}
@@ -1602,23 +1603,14 @@ const pages={
  About:'PLAYNTT is the home of games by NINETENTWO. This early preview introduces the game library and player profile.',
  Help:'Choose a card for details. Replay restarts the featured animation. Pause stops movement across the page. You can browse as a guest.',
  Events:'There are no scheduled events or offers yet.',
- QUBIT:'Jump between tiles, split into two and outsmart the bosses inside a quantum computer. QUBIT is in development.',
- 'My games':'Your game collection will appear here once accounts are available.',
- Achievements:'Your milestones will appear here as you play.',
- Customization:'Avatar frames and profile themes are in development.',
- Credits:'Profile credits are planned for a future update. Purchases are unavailable.',
- 'Connected accounts':'Google and Microsoft linking is planned. No accounts are connected.'
+ QUBIT:'Jump between tiles, split into two and outsmart the bosses inside a quantum computer. QUBIT is in development.'
 };
-const badges={'Sign in':'key','Sign up':'join',Profile:'user',Menu:'menu',Help:'help',About:'about',Events:'events',Search:'search','Studio news':'news',Settings:'switches',Customization:'custom',Credits:'credit','My games':'games','Connected accounts':'link',Achievements:'award'};
+const badges={'Sign in':'key','Sign up':'join',Profile:'user',Menu:'menu',Help:'help',About:'about',Events:'events',Search:'search','Studio news':'news',Settings:'switches'};
 Object.assign(iconPaths,{
- switches:'M3 7H12M18 7H29M12 4H18V10H12ZM3 16H20M26 16H29M20 13H26V19H20ZM3 25H8M14 25H29M8 22H14V28H8Z',
- credit:'M3 5H29V26H3ZM3 11H29M8 20H16M21 20H24',
- custom:'M3 3H13V13H3ZM19 3H29V13H19ZM3 19H13V29H3ZM19 24H29M24 19V29',
- link:'M13 7H4V25H13M19 7H28V25H19M9 16H23',
- award:'M8 3H24V16L16 22L8 16ZM8 7H3V14H8M24 7H29V14H24M16 22V28M8 28H24M13 10H19M16 7V13'
+ switches:'M3 7H12M18 7H29M12 4H18V10H12ZM3 16H20M26 16H29M20 13H26V19H20ZM3 25H8M14 25H29M8 22H14V28H8Z'
 });
 const row=n=>'<button class="row" data-open="'+n+'">'+symbol(badges[n]||'games')+'<span>'+n+'</span>'+arrow+'</button>';
-const shortcuts={Events:['Studio news'],About:['My games','Help'],'Studio news':['QUBIT'],'My games':['Search'],Customization:['Profile'],Achievements:['My games'],Credits:['Customization'],'Connected accounts':['Sign in'],Settings:['Help']};
+const shortcuts={Events:['Studio news'],About:['Help'],'Studio news':['QUBIT'],Settings:['Help']};
 let guest=false;
 function enterGuest(){
  guest=true;try{sessionStorage.setItem('playntt.guest','1')}catch{}
@@ -1654,7 +1646,7 @@ function openPanel(name,returning=false){
   location.assign('https://playntt.greatcreations.art/'+(signup?'signup':'signin'));
   return;
  }else if(name==='Profile'){
-  html='<p id="player"></p>'+row('Sign in')+['My games','Achievements','Customization','Credits','Connected accounts','Settings'].map(row).join('')
+  html='<p id="player">Sign in to open your profile, or sign up free to choose your player name, personalize your profile and get Daily Design access.</p>'+row('Sign in')+row('Sign up')
  }else if(name==='Search'){
   html='<input type="search" id="query" aria-label="Search games" placeholder="Search games"><div id="results"></div>'
  }else if(name==='Menu'){
@@ -1666,7 +1658,7 @@ function openPanel(name,returning=false){
  }
  dialog.classList.toggle('list',name==='Menu'||name==='Profile');
  dialog.dataset.icon=badges[name]||'games';
- dialog.style.setProperty('--beam',({Events:'#ff9b54',Customization:'#d49cff','Sign up':'#ffd274',Credits:'#ffb54d',Achievements:'#ffd571','Studio news':'#ff9959',Help:'#63ffd4'})[name]||'#61eaff');
+ dialog.style.setProperty('--beam',({Events:'#ff9b54','Sign up':'#ffd274','Studio news':'#ff9959',Help:'#63ffd4'})[name]||'#61eaff');
  $('crest').hidden=html.includes('id="sample"');
  if(name==='Help')html=[['games','Choose a game to see its preview.'],['replay','Replay the featured animation from the start.'],['pause','Pause motion across the page, or resume it.'],['full','Expand the page to fill your screen.']].map(([icon,guide])=>'<div class="hint">'+symbol(icon)+guide+'</div>').join('');
  if(shortcuts[name])html+='<div class="decklinks">'+shortcuts[name].map(row).join('')+'</div>';
@@ -1674,7 +1666,6 @@ function openPanel(name,returning=false){
  if(name==='QUBIT')html='<div class="screen" id="screen"><canvas width="640" height="390" data-art="0" id="sample" aria-hidden="true"></canvas></div><p>'+pages.QUBIT+'</p><div class="clipControls"><button class="row" id="clipPlay">Play</button><button class="row" id="clipSound">Mute</button></div>';
  box.innerHTML=html;
  if($('continueGuest'))$('continueGuest').onclick=enterGuest;
- if($('player'))$('player').textContent='Guest · No account connected';
  if($('motion'))$('motion').onclick=()=>{motion(!paused);openPanel('Settings')};
  if($('sample'))illustrate($('sample'),clock);
  if($('query')){
