@@ -386,6 +386,18 @@ dialog#console #close,dialog#console .expand{position:absolute}
  #console .core{max-height:min(calc(100% - 152px),calc(var(--room,100dvh) - 2 * var(--space,76px)))}
  @media(max-width:600px){#console #panelBack{top:21px;min-width:86px;padding:4px 9px}#console .core{max-height:min(calc(100% - 130px),calc(var(--room,100dvh) - 2 * var(--space,65px)))}}
  @media(max-height:450px){#console #panelBack{top:12px;min-height:34px}#console .core{max-height:calc(100% - 100px)}}
+@media(max-width:590px) and (orientation:portrait){
+ #console{min-height:min(var(--room),max(var(--size),min(72dvh,560px)))}
+}
+/* The mobile frame already reserves its top and bottom edges with padding. */
+@media(max-width:590px),(max-height:590px){
+ #console .core{max-height:calc(var(--room) - 2 * var(--space))}
+ #console #inside.reel .screen{max-width:max(96px,calc(var(--room) - 2 * var(--space) - 202px))}
+}
+@media(max-height:450px) and (min-width:460px){
+ #console #inside.reel .screen{max-width:max(96px,calc(var(--room) - 2 * var(--space) - 40px))}
+ #console #inside.reel p{font-size:13px;margin:2px auto}
+}
  </style><style id="playntt-scroll">
 @media (forced-colors:none){
  :root,body,.core,dialog,textarea,select,body *{scrollbar-color:var(--accent,#dc884e) #0c101b}
