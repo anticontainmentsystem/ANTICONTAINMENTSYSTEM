@@ -450,7 +450,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 <section id="games"><div class="head"><h2>Games</h2><button class="control label" data-open="Search">Browse all</button></div><div id="grid"></div></section>
 <section id="news">
 <button class="transmit" data-open="Studio news" aria-label="Open studio news"><span data-icon="news"></span></button>
-<div><div class="label">Studio news</div><h3>QUBIT is coming</h3><p>Jump, split and outrun the glitches in NINETENTWO’s quantum puzzle game.</p></div>
+<div><div class="label">Studio news</div><h3>QUBIT is coming</h3><p>Jump, split and outrun the glitches in NINETENTWO’s quantumadventure puzzle game.</p></div>
 <button class="detail" data-open="Studio news" data-icon="next" aria-label="Read the announcement"></button>
 </section>
 <footer id="deck">
@@ -1362,7 +1362,7 @@ function fit(){drawnTime=-1;
  chooseVideo();paint()
 }
 // Only draw artwork for cards that enter the viewport.
-const games=[['QUBIT','Quantum puzzle'],['Coming soon','02'],['Coming soon','03'],['Coming soon','04']];
+const games=[['QUBIT','Quantumadventure puzzle'],['Coming soon','02'],['Coming soon','03'],['Coming soon','04']];
 const visible=new Set(),watch=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting){visible.add(e.target);illustrate(e.target,clock)}else visible.delete(e.target)
 }));
