@@ -1711,6 +1711,7 @@ $('guest').onclick=enterGuest;
 $('toTop').onclick=()=>{window.scrollTo({top:0,behavior:paused?'instant':'smooth'});$('title').focus({preventScroll:true})};
 $('feature').onclick=()=>{if(!paused)burst={t:clock,x:.7,y:.3,id:37}};
 if(!guest)$('arrival').open=true;
+if(new URLSearchParams(location.search).get('game')==='qubit')openPanel('QUBIT');
 if(paused)paint();
 </script>
 </body></html>
