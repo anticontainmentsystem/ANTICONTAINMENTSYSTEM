@@ -1459,6 +1459,21 @@ qubitCard.addEventListener('contextmenu',e=>{if(hold||skipClick)e.preventDefault
 qubitCard.addEventListener('click',e=>{
  if(skipClick&&e.detail){e.preventDefault();e.stopPropagation()}skipClick=false
 });
+// A direct game link can start muted until a user gesture inside the modal.
+let panelPaused=false;
+dialog.addEventListener('click',e=>{
+ if(clipMode!=='panel'||!dialog.open||preferMuted||panelPaused||clip.error)return;
+ if(e.target.closest('a,button,[data-open]'))return;
+ if(e.target===dialog){
+  const rect=dialog.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+ }
+ if(clip.muted||clip.paused){
+  clip.muted=false;
+  playClip();
+  clipButtons();
+ }
+});
 function quietPreview(){
  releaseHold();
  if(clipMode==='card')stopClip();
@@ -1471,7 +1486,7 @@ window.addEventListener('pageshow',syncPreview);
 document.addEventListener('pointerdown',e=>{
  if(!clipMode)return;
  if(clipMode==='card'&&qubitCard.contains(e.target))return;
- if(clipMode==='panel'&&e.target.closest('#screen,.clipControls'))return;
+ if(clipMode==='panel'&&dialog.contains(e.target))return;
  clip.muted=true;clipButtons()
 },true);
 function illustrate(el,t){
@@ -1674,9 +1689,10 @@ function openPanel(name,returning=false){
  }
  if(!dialog.open)dialog.showModal();
  if(name==='QUBIT'){
+  panelPaused=paused;
   startClip('panel');
-  $('clipPlay').onclick=()=>{if(clip.paused)playClip();else{++clipToken;clip.pause()}};
-  $('clipSound').onclick=()=>{preferMuted=clip.muted=!clip.muted;clipButtons();if(!clip.muted&&clip.paused)playClip()}
+  $('clipPlay').onclick=()=>{if(clip.paused){panelPaused=false;clip.muted=preferMuted;playClip()}else{panelPaused=true;++clipToken;clip.pause()}};
+  $('clipSound').onclick=()=>{preferMuted=clip.muted=!clip.muted;clipButtons();if(!clip.muted){panelPaused=false;playClip()}}
  }
  drawIris(clock);document.querySelector('.core').scrollTop=0;if($('query'))$('query').focus()
 }
