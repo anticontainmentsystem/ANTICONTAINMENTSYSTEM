@@ -398,7 +398,10 @@ dialog#console #close,dialog#console .expand{position:absolute}
  #console #inside.reel .screen{max-width:max(96px,calc(var(--room) - 2 * var(--space) - 40px))}
  #console #inside.reel p{font-size:13px;margin:2px auto}
 }
- #store-soon{position:relative;isolation:isolate;box-sizing:border-box;width:min(870px,100%);margin:4px auto 24px;display:flex;align-items:center;justify-content:center;gap:5%;padding:42px 7%;background:radial-gradient(ellipse at 25% 75%,#ff76172b,transparent 40%),repeating-linear-gradient(135deg,#00dcff08 0 1px,transparent 1px 12px),linear-gradient(115deg,#071f2c,#050915 60%,#241313);box-shadow:inset 0 0 40px #000,0 8px 22px #0009}
+ #news .stories{display:grid;overflow:hidden}
+#news .stories article{grid-area:1/1;align-self:center}
+#news .stories [aria-hidden=true]{visibility:hidden}
+#store-soon{position:relative;isolation:isolate;box-sizing:border-box;width:min(870px,100%);margin:4px auto 24px;display:flex;align-items:center;justify-content:center;gap:5%;padding:42px 7%;background:radial-gradient(ellipse at 25% 75%,#ff76172b,transparent 40%),repeating-linear-gradient(135deg,#00dcff08 0 1px,transparent 1px 12px),linear-gradient(115deg,#071f2c,#050915 60%,#241313);box-shadow:inset 0 0 40px #000,0 8px 22px #0009}
 #store-soon canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #store-soon img{width:clamp(150px,23vw,212px);height:auto;filter:drop-shadow(0 0 15px #ff772339)}
 #store-soon .label{color:#65f6ff;letter-spacing:.22em}
@@ -457,7 +460,7 @@ dialog#console #close,dialog#console .expand{position:absolute}
 <section id="games"><div class="head"><h2>Games</h2><button class="control label" data-open="Search">Browse all</button></div><div id="grid"></div></section>
 <section id="news">
 <button class="transmit" data-open="Studio news" aria-label="Open studio news"><span data-icon="news"></span></button>
-<div><div class="label">Studio news</div><h3>QUBIT is coming</h3><p>Jump, split and outrun the glitches in NINETENTWO’s Quantum Adventure Puzzle game.</p></div>
+<div><div class="label">Studio news</div><h3>QUBIT wave celebrations</h3><p>Clear 100 levels in QUBIT to unlock your first animated wave badge.</p></div>
 <button class="detail" data-open="Studio news" data-icon="next" aria-label="Read the announcement"></button>
 </section>
 <section id="store-soon" aria-labelledby="store-heading">
@@ -1382,6 +1385,54 @@ const visible=new Set(),watch=new IntersectionObserver(entries=>entries.forEach(
 const storeFrame=$('storeFrame');
 watch.observe(storeFrame);
 new ResizeObserver(()=>illustrate(storeFrame,clock)).observe(storeFrame);
+
+const studioTicker=(()=>{
+const news=$('news'), newsBox=news.querySelector('h3').parentElement;
+const stories=[
+ [newsBox.querySelector('h3').textContent,newsBox.querySelector('p').textContent,
+  'Watch your badge burst into view when the music changes. Open Celebrations from the game menu to replay any wave you have completed.'],
+ ['Show off your wave badges','Pin an earned QUBIT badge to your PLAYNTT profile.',
+  'Clear a full wave of 100 levels to earn a badge. Open Achievements on your profile and tap the pin to feature it on your banner.'],
+ ['PLAYNTT Store coming soon','Give your profile a new look with Copper.',
+  'Avatar frames, animated banners, badge frames and much, much more are coming to the PLAYNTT Store.']
+];
+const track=document.createElement('div');
+track.className='stories';
+const slides=stories.map(([title,summary],index)=>{
+ const item=document.createElement('article');
+ const heading=document.createElement('h3'),text=document.createElement('p');
+ heading.textContent=title;text.textContent=summary;
+ item.append(heading,text);item.setAttribute('aria-hidden',String(index!==0));
+ track.append(item);return item;
+});
+newsBox.querySelector('h3').remove();newsBox.querySelector('p').remove();newsBox.append(track);
+let story=0, elapsed=0, previousTime=0, hovering=false, inView=false;
+new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;previousTime=0}).observe(news);
+news.addEventListener('pointerenter',e=>{hovering=e.pointerType==='mouse'});
+news.addEventListener('pointerleave',()=>{hovering=false;previousTime=0});
+function newsTick(now){
+ if(!inView||hovering||news.querySelector(':focus-visible')||document.querySelector('dialog[open]')){
+  previousTime=0;return;
+ }
+ if(previousTime)elapsed+=Math.min(250,now-previousTime);
+ previousTime=now;
+ if(elapsed<8000)return;
+ const progress=Math.min(1,(elapsed-8000)/500);
+ const shift=progress*progress*(3-2*progress);
+ const next=(story+1)%stories.length;
+ const distance=track.clientHeight;
+ slides[next].style.visibility='visible';
+ slides[story].style.transform='translateY('+shift*distance+'px)';
+ slides[next].style.transform='translateY('+((shift-1)*distance)+'px)';
+ if(progress>=1){
+  slides[story].setAttribute('aria-hidden','true');
+  slides[next].setAttribute('aria-hidden','false');
+  slides[story].removeAttribute('style');slides[next].removeAttribute('style');
+  story=next;elapsed=0;
+ }
+}
+return {newsTick,active:()=>stories[(story+(elapsed>=8250?1:0))%stories.length]};
+})();
 const arrow=symbol('next'),lock=symbol('lock');
 let limit=0;
 function more(){
@@ -1627,7 +1678,7 @@ function illustrate(el,t){
 }
 let frame,dirty=true;
 function tick(ms){
- frame=0;if(paused||document.hidden)return;
+ frame=0;if(paused||document.hidden)return;studioTicker.newsTick(ms);
  if(ms-last>(self===top?32:48)){
   logoTime=Math.min(2.25,logoTime+(ms-last)/1000);clock+=Math.min(.25,(ms-last)/1000);last=ms;paint();
   if(dirty){if(dialog.open){if($('sample'))illustrate($('sample'),clock)}else for(let el of visible)illustrate(el,clock)}
@@ -1655,7 +1706,7 @@ reduce.addEventListener('change',e=>motion(e.matches));
 let resizeID;addEventListener('resize',()=>{clearTimeout(resizeID);resizeID=setTimeout(fit,90)});
 fit();motion(paused);
 const pages={
- 'Studio news':'QUBIT is the first game coming to PLAYNTT. Change the tiles, dodge Bit Flip and reach Zero Kelvin at the end of the Frozen Circuit.',
+ 'Studio news':'Earn a unique animated badge every 100 levels in QUBIT.',
  About:'PLAYNTT is the home of games by NINETENTWO. This early preview introduces the game library and player profile.',
  Help:'Choose a card for details. Replay restarts the featured animation. Pause stops movement across the page. You can browse as a guest.',
  Events:'There are no scheduled events or offers yet.',
@@ -1717,7 +1768,12 @@ function openPanel(name,returning=false){
  dialog.style.setProperty('--beam',({Events:'#ff9b54','Sign up':'#ffd274','Studio news':'#ff9959',Help:'#63ffd4'})[name]||'#61eaff');
  $('crest').hidden=html.includes('id="sample"');
  if(name==='Help')html=[['games','Choose a game to see its preview.'],['replay','Replay the featured animation from the start.'],['pause','Pause motion across the page, or resume it.'],['full','Expand the page to fill your screen.']].map(([icon,guide])=>'<div class="hint">'+symbol(icon)+guide+'</div>').join('');
- if(shortcuts[name])html+='<div class="decklinks">'+shortcuts[name].map(row).join('')+'</div>';
+ 
+ if(name==='Studio news'){
+  const [title,summary,body]=studioTicker.active();
+  html='<h3>'+title+'</h3><p>'+summary+'</p><p>'+body+'</p>';
+  if(title==='QUBIT wave celebrations')html+='<div class="decklinks">'+row('QUBIT')+'</div>';
+ }else if(shortcuts[name])html+='<div class="decklinks">'+shortcuts[name].map(row).join('')+'</div>';
  box.classList.toggle('reel',name==='QUBIT');
  if(name==='QUBIT')html='<div class="screen" id="screen"><canvas width="640" height="390" data-art="0" id="sample" aria-hidden="true"></canvas></div><p>'+pages.QUBIT+'</p><div class="clipControls"><button class="row" id="clipPlay">Play</button><button class="row" id="clipSound">Mute</button></div>';
  box.innerHTML=html;
