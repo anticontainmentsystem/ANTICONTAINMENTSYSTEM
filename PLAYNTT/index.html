@@ -1410,7 +1410,13 @@ let story=0, elapsed=0, previousTime=0, hovering=false, inView=false;
 new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;previousTime=0}).observe(news);
 document.addEventListener('visibilitychange',()=>{previousTime=0});
 news.addEventListener('pointerenter',e=>{hovering=e.pointerType==='mouse'});
-news.addEventListener('pointerleave',()=>{hovering=false;previousTime=0});
+news.addEventListener('pointerleave',()=>{
+ if(hovering && !document.querySelector('dialog[open]')){
+  elapsed=Math.max(8000,elapsed);
+  previousTime=performance.now();
+ }
+ hovering=false;
+});
 function newsTick(now){
  if(!inView||hovering||news.querySelector(':focus-visible')||document.querySelector('dialog[open]')){
   previousTime=0;return;
