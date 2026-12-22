@@ -1768,7 +1768,6 @@ function openPanel(name,returning=false){
  dialog.style.setProperty('--beam',({Events:'#ff9b54','Sign up':'#ffd274','Studio news':'#ff9959',Help:'#63ffd4'})[name]||'#61eaff');
  $('crest').hidden=html.includes('id="sample"');
  if(name==='Help')html=[['games','Choose a game to see its preview.'],['replay','Replay the featured animation from the start.'],['pause','Pause motion across the page, or resume it.'],['full','Expand the page to fill your screen.']].map(([icon,guide])=>'<div class="hint">'+symbol(icon)+guide+'</div>').join('');
- 
  if(name==='Studio news'){
   const [title,summary,body]=studioTicker.active();
   html='<h3>'+title+'</h3><p>'+summary+'</p><p>'+body+'</p>';
